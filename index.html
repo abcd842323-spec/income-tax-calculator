@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Free income tax calculator for India — FY 2025-26 (AY 2026-27). New vs old regime compare, slab-wise breakdown, 87A rebate, surcharge & cess. मुफ़्त इनकम टैक्स कैलकुलेटर — नया vs पुराना रेजीम।" />
+    <link rel="icon" href="data:," />
+    <title>Income Tax Calculator FY 2025-26 — इनकम टैक्स कैलकुलेटर</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f6f1;
+        --surface: #ffffff;
+        --surface-2: #e9efe4;
+        --ink: #1c2a1e;
+        --ink-soft: #4a5a4d;
+        --line: #d3dcc9;
+        --accent: #166e4f;
+        --accent-ink: #ffffff;
+        --accent-soft: #dcefe2;
+        --warm: #c4531d;
+        --warm-soft: #fbe9dd;
+        --result-bg: #173d2a;
+        --result-ink: #f2f8f0;
+        --result-soft: #a9cbb2;
+        --chip-bg: #ffffff;
+        --danger: #b3261e;
+        --danger-soft: #fdecea;
+        --amber: #9a6a00;
+        --amber-soft: #fff3d6;
+        --good: #166e4f;
+        --good-soft: #dcefe2;
+        --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+        --shadow: 0 10px 30px rgba(23, 61, 42, 0.10);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10160f;
+          --surface: #1a211a;
+          --surface-2: #232b22;
+          --ink: #eef4ea;
+          --ink-soft: #aebba9;
+          --line: #33402f;
+          --accent: #4cc38a;
+          --accent-ink: #0c1a10;
+          --accent-soft: #1e3325;
+          --warm: #f0935c;
+          --warm-soft: #3a2417;
+          --result-bg: #0d2b1a;
+          --result-ink: #f2f8f0;
+          --result-soft: #8fb89c;
+          --chip-bg: #1a211a;
+          --danger: #ff8a80;
+          --danger-soft: #3a2220;
+          --amber: #ffcf5c;
+          --amber-soft: #2a2416;
+          --good: #4cc38a;
+          --good-soft: #1e3325;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", "Noto Sans", sans-serif;
+        line-height: 1.5;
+      }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 20px 16px 56px; }
+
+      header { padding: 10px 2px 18px; }
+      .kicker {
+        display: inline-flex; align-items: center; gap: 8px;
+        font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+        color: var(--accent);
+      }
+      .kicker::before { content: ""; width: 26px; height: 3px; background: var(--warm); border-radius: 2px; }
+      h1 {
+        font-weight: 800; font-size: clamp(1.9rem, 6vw, 2.8rem); line-height: 1.08;
+        margin: 8px 0 6px;
+      }
+      h1 .hi { color: var(--accent); }
+      .lede { margin: 0; color: var(--ink-soft); font-size: 1rem; max-width: 60ch; }
+      .lede strong { color: var(--ink); }
+
+      .presets { margin: 4px 0 18px; }
+      .presets p { margin: 0 0 8px; font-size: 0.82rem; font-weight: 700; color: var(--ink-soft); }
+      .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip {
+        appearance: none; border: 1.5px solid var(--line); background: var(--chip-bg);
+        color: var(--ink); border-radius: 999px; padding: 8px 14px;
+        font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+        min-height: 2.75rem;
+      }
+      .chip:hover { border-color: var(--accent); }
+      .chip:active { background: var(--accent-soft); }
+      .chip.example { border-color: var(--warm); color: var(--warm); }
+
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); overflow: hidden;
+      }
+      .gen { padding: 16px; display: grid; gap: 16px; }
+      .field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; }
+      .field .hint { font-size: 0.82rem; color: var(--ink-soft); margin: 6px 0 0; font-weight: 400; }
+      .money-row { display: flex; align-items: center; gap: 0; }
+      .money-row .cur {
+        flex: none; background: var(--surface-2); border: 1.5px solid var(--line); border-right: 0;
+        border-radius: 10px 0 0 10px; padding: 10px 12px; font-weight: 800; font-size: 1.05rem;
+        min-height: 2.75rem; display: flex; align-items: center;
+      }
+      .money-row input {
+        flex: 1; width: 100%; font: inherit; font-size: 1.1rem; font-weight: 700;
+        border: 1.5px solid var(--line); border-radius: 0 10px 10px 0; padding: 10px 12px;
+        background: var(--surface); color: var(--ink); min-width: 0;
+      }
+      .money-row input:focus, .ded-grid input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+      .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+      .seg label {
+        flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 8px;
+        border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer;
+        background: var(--surface); font-weight: 700; font-size: 0.92rem; text-align: center;
+        min-height: 2.75rem; margin: 0;
+      }
+      .seg label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+      .seg input { accent-color: var(--accent); width: 18px; height: 18px; }
+      .seg label small { display: block; font-weight: 500; color: var(--ink-soft); font-size: 0.8rem; }
+
+      details.ded { border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--surface); }
+      details.ded summary { cursor: pointer; font-weight: 800; font-size: 0.95rem; }
+      details.ded summary .sub { display: block; font-weight: 500; font-size: 0.85rem; color: var(--ink-soft); margin-top: 2px; }
+      .ded-grid { display: grid; gap: 12px; margin-top: 14px; }
+      @media (min-width: 620px) { .ded-grid { grid-template-columns: 1fr 1fr; } }
+      .ded-grid .field label { font-size: 0.85rem; }
+      .ded-grid input {
+        width: 100%; font: inherit; font-size: 1rem; font-weight: 700;
+        border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px;
+        background: var(--surface); color: var(--ink);
+      }
+      .ded-grid .cap { font-size: 0.78rem; color: var(--ink-soft); margin: 4px 0 0; }
+      .ded-grid .cap .capped { color: var(--warm); font-weight: 700; }
+
+      .gen-btn {
+        appearance: none; border: 0; cursor: pointer; width: 100%;
+        background: var(--accent); color: var(--accent-ink);
+        font: inherit; font-size: 1.1rem; font-weight: 800;
+        border-radius: 10px; padding: 13px 18px; min-height: 3.25rem;
+      }
+      .gen-btn:active { transform: scale(0.99); }
+
+      .verdict {
+        border-radius: 10px; padding: 14px 16px; font-weight: 700; font-size: 1rem;
+        background: var(--good-soft); color: var(--good); border: 1.5px solid var(--good);
+      }
+      .verdict .big { font-size: 1.15rem; }
+      .verdict p { margin: 4px 0 0; font-weight: 500; font-size: 0.9rem; color: var(--ink); }
+
+      .result {
+        background: var(--result-bg); color: var(--result-ink);
+        border-radius: 10px; padding: 16px;
+        display: grid; gap: 12px;
+      }
+      .result-label { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--result-soft); margin: 0; }
+      .result-tax { font-size: clamp(2rem, 8vw, 2.8rem); font-weight: 800; line-height: 1.1; margin: 0; }
+      .result-tax small { font-size: 0.9rem; font-weight: 600; color: var(--result-soft); }
+      .result-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      @media (min-width: 620px) { .result-stats { grid-template-columns: repeat(4, 1fr); } }
+      .stat { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 10px; padding: 10px 12px; }
+      .stat .k { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--result-soft); }
+      .stat .v { font-size: 1.05rem; font-weight: 800; margin-top: 2px; overflow-wrap: anywhere; }
+      .regime-switch { display: flex; gap: 8px; }
+      .regime-switch button {
+        appearance: none; flex: 1; border: 1.5px solid var(--result-soft); background: transparent;
+        color: var(--result-ink); font: inherit; font-weight: 700; font-size: 0.92rem;
+        border-radius: 999px; padding: 9px 14px; cursor: pointer; min-height: 2.75rem;
+      }
+      .regime-switch button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .relief-note { margin: 0; font-size: 0.9rem; color: var(--result-soft); }
+      .relief-note strong { color: var(--result-ink); }
+
+      table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+      table th, table td { padding: 9px 10px; text-align: right; border-bottom: 1px solid var(--line); }
+      table th:first-child, table td:first-child { text-align: left; }
+      table th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); }
+      table tr.total-row td { font-weight: 800; border-bottom: 0; }
+      table tr.win td { background: var(--good-soft); font-weight: 700; }
+      .tbl-wrap { overflow-x: auto; }
+      .tbl-title { font-weight: 800; font-size: 1.05rem; margin: 0 0 8px; }
+      .tbl-note { font-size: 0.85rem; color: var(--ink-soft); margin: 8px 0 0; }
+      section.block { margin-top: 30px; }
+      section.block > h2 { font-weight: 800; font-size: 1.55rem; margin: 0 0 4px; }
+      section.block > p { color: var(--ink-soft); margin: 0 0 14px; font-size: 0.95rem; }
+
+      .ad-slot { margin: 22px 0 4px; text-align: center; min-height: 90px; }
+      .ad-slot .ad-label { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 6px; }
+
+      .tips-grid { display: grid; gap: 14px; }
+      @media (min-width: 680px) { .tips-grid { grid-template-columns: 1fr 1fr; } }
+      .tip-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+      .tip-box h3 { margin: 0 0 6px; font-size: 1rem; }
+      .tip-box h3 .tag {
+        display: inline-block; background: var(--warm-soft); color: var(--warm);
+        font-size: 0.7rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+        border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: 2px;
+      }
+      .tip-box p { margin: 0; font-size: 0.92rem; color: var(--ink-soft); }
+      .tip-box p strong { color: var(--ink); }
+
+      footer { margin-top: 34px; color: var(--ink-soft); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 14px; }
+      footer p { margin: 0 0 6px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <span class="kicker">Free daily tool · मुफ़्त रोज़ का टूल</span>
+        <h1>Income Tax Calculator <span class="hi">· इनकम टैक्स कैलकुलेटर</span></h1>
+        <p class="lede">FY 2025-26 (AY 2026-27) ke liye — <strong>New vs Old regime compare karo</strong>, slab-wise breakdown dekho, aur jano kitna tax banta hai. 100% aapke browser me chalta hai — koi data kahin nahi jata. Rates Budget 2025 ke mutabik hain; FY 2026-27 me bhi yahi slabs lagu hain.</p>
+      </header>
+
+      <div class="presets" aria-label="Popular incomes">
+        <p>TRY KARO · लोकप्रिय सैलरी</p>
+        <div class="chip-row" id="chipRow"></div>
+      </div>
+
+      <div class="card">
+        <div class="gen">
+          <div class="field">
+            <label for="grossInput">ANNUAL GROSS INCOME · सालाना कुल आमदनी</label>
+            <div class="money-row">
+              <span class="cur">₹</span>
+              <input type="number" id="grossInput" inputmode="numeric" min="0" max="1000000000" step="1000" value="1200000" />
+            </div>
+            <p class="hint">Salary, business, pension — saari income jod kar likho. Example: ₹12,00,000 likhne par New Regime me tax ₹0 banta hai (neeche dekho kyun).</p>
+          </div>
+
+          <div class="field">
+            <label>INCOME TYPE · आमदनी किस तरह की है?</label>
+            <div class="seg" id="incomeTypeSeg">
+              <label><input type="radio" name="incomeType" value="salaried" checked /> Salaried / Pension <small>· standard deduction milta hai</small></label>
+              <label><input type="radio" name="incomeType" value="other" /> Other income <small>· business / freelance — no standard deduction</small></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>AGE GROUP · उम्र (Old Regime me farq padta hai)</label>
+            <div class="seg" id="ageSeg">
+              <label><input type="radio" name="age" value="below60" checked /> Below 60</label>
+              <label><input type="radio" name="age" value="senior" /> 60 – 79 <small>· senior citizen</small></label>
+              <label><input type="radio" name="age" value="super" /> 80+ <small>· super senior</small></label>
+            </div>
+            <p class="hint">New Regime me umar se koi farq nahi padta — sabke liye ₹4 lakh tak nil hai.</p>
+          </div>
+
+          <details class="ded" id="dedDetails">
+            <summary>Old Regime Deductions · पुराने रेजीम की कटौतियाँ <span class="sub">Sirf Old Regime me lagti hain — New Regime me inka koi fayda nahi. Khali chhodo to ₹0 mana jayega.</span></summary>
+            <div class="ded-grid">
+              <div class="field">
+                <label for="ded80c">Section 80C · निवेश (PPF, ELSS, LIC, EPF…)</label>
+                <input type="number" id="ded80c" inputmode="numeric" min="0" max="150000" step="1000" value="0" />
+                <p class="cap">Max ₹1,50,000 <span class="capped" id="cap80c"></span></p>
+              </div>
+              <div class="field">
+                <label for="ded80d">Section 80D · Health insurance premium</label>
+                <input type="number" id="ded80d" inputmode="numeric" min="0" max="100000" step="1000" value="0" />
+                <p class="cap" id="cap80dText">Max ₹25,000 <span class="capped" id="cap80d"></span></p>
+              </div>
+              <div class="field">
+                <label for="dedHra">HRA Exemption · मकान किराया भत्ता</label>
+                <input type="number" id="dedHra" inputmode="numeric" min="0" step="1000" value="0" />
+                <p class="cap">Exempt HRA amount likho (koi cap nahi)</p>
+              </div>
+              <div class="field">
+                <label for="dedHome">Home Loan Interest · Sec 24(b)</label>
+                <input type="number" id="dedHome" inputmode="numeric" min="0" max="200000" step="1000" value="0" />
+                <p class="cap">Max ₹2,00,000 (self-occupied house) <span class="capped" id="capHome"></span></p>
+              </div>
+              <div class="field">
+                <label for="dedNps">NPS · Sec 80CCD(1B) extra</label>
+                <input type="number" id="dedNps" inputmode="numeric" min="0" max="50000" step="1000" value="0" />
+                <p class="cap">Max ₹50,000 (80C ke alag) <span class="capped" id="capNps"></span></p>
+              </div>
+              <div class="field">
+                <label>Total deductions (auto) · कुल कटौती</label>
+                <input type="text" id="dedTotal" value="₹0" readonly style="background: var(--surface-2);" />
+                <p class="cap">Ye sirf Old Regime ki taxable income kam karegi.</p>
+              </div>
+            </div>
+          </details>
+
+          <button type="button" class="gen-btn" id="calcBtn">Calculate Tax · टैक्स निकालो</button>
+
+          <div class="verdict" id="verdictBox" aria-live="polite"></div>
+
+          <div class="result" aria-live="polite">
+            <div class="regime-switch" id="regimeSwitch">
+              <button type="button" id="btnNew" class="active">New Regime · नया</button>
+              <button type="button" id="btnOld">Old Regime · पुराना</button>
+            </div>
+            <p class="result-label" id="resultLabel">Total tax payable (New Regime) · कुल टैक्स</p>
+            <p class="result-tax" id="resultTax">—</p>
+            <div class="result-stats">
+              <div class="stat"><div class="k">Taxable income</div><div class="v" id="statTaxable">—</div></div>
+              <div class="stat"><div class="k">Effective rate</div><div class="v" id="statRate">—</div></div>
+              <div class="stat"><div class="k">In-hand / year</div><div class="v" id="statYear">—</div></div>
+              <div class="stat"><div class="k">In-hand / month</div><div class="v" id="statMonth">—</div></div>
+            </div>
+            <p class="relief-note" id="reliefNote"></p>
+          </div>
+
+          <div>
+            <p class="tbl-title">Slab-wise Breakdown · स्लैब के हिसाब से</p>
+            <div class="tbl-wrap">
+              <table id="slabTable">
+                <thead><tr><th>Income slab</th><th>Rate</th><th>Amount in slab</th><th>Tax</th></tr></thead>
+                <tbody id="slabBody"></tbody>
+              </table>
+            </div>
+            <p class="tbl-note" id="slabNote"></p>
+          </div>
+
+          <div>
+            <p class="tbl-title">New vs Old — Side by Side · दोनों की तुलना</p>
+            <div class="tbl-wrap">
+              <table id="compareTable">
+                <thead><tr><th></th><th>New Regime</th><th>Old Regime</th></tr></thead>
+                <tbody id="compareBody"></tbody>
+              </table>
+            </div>
+            <p class="tbl-note">Jo regime kam tax deta hai, uski row green hai. Deductions sirf Old Regime me gini gayi hain.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ad-slot" aria-label="Advertisement">
+        <p class="ad-label">Advertisement · विज्ञापन</p>
+        <!-- Adsterra Native Banner 32501604 -->
+        <script type="text/javascript">
+          atOptions = {
+            'key' : '32501604',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+          };
+        </script>
+        <script type="text/javascript" src="//www.highperformanceformat.com/32501604/invoke.js"></script>
+      </div>
+
+      <section class="block" aria-label="Tax slabs">
+        <h2>Income Tax Slabs FY 2025-26 · स्लैब चार्ट</h2>
+        <p>AY 2026-27 (1 April 2025 – 31 March 2026 ki income). Budget 2026 me slabs nahi badle, isliye FY 2026-27 ke liye bhi yahi rates hain.</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Taxable income</th><th>New Regime</th><th>Old Regime (below 60)</th></tr></thead>
+            <tbody>
+              <tr><td>Up to ₹2.5 lakh</td><td>Nil</td><td>Nil</td></tr>
+              <tr><td>₹2.5 – ₹4 lakh</td><td>Nil</td><td>5%</td></tr>
+              <tr><td>₹4 – ₹5 lakh</td><td>5%</td><td>5%</td></tr>
+              <tr><td>₹5 – ₹8 lakh</td><td>5%</td><td>20%</td></tr>
+              <tr><td>₹8 – ₹10 lakh</td><td>10%</td><td>20%</td></tr>
+              <tr><td>₹10 – ₹12 lakh</td><td>10%</td><td>30%</td></tr>
+              <tr><td>₹12 – ₹16 lakh</td><td>15%</td><td>30%</td></tr>
+              <tr><td>₹16 – ₹20 lakh</td><td>20%</td><td>30%</td></tr>
+              <tr><td>₹20 – ₹24 lakh</td><td>25%</td><td>30%</td></tr>
+              <tr><td>Above ₹24 lakh</td><td>30%</td><td>30%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tbl-note">Old Regime me basic exemption: Below 60 — ₹2.5 lakh · Senior (60–79) — ₹3 lakh · Super senior (80+) — ₹5 lakh. New Regime me sabke liye ₹4 lakh tak nil. Standard deduction: New ₹75,000 · Old ₹50,000 (sirf salaried/pension income par). Section 87A rebate: New — taxable income ₹12 lakh tak, max ₹60,000 · Old — ₹5 lakh tak, max ₹12,500. Health &amp; Education Cess 4% dono par. Surcharge: ₹50L+ 10% · ₹1cr+ 15% · ₹2cr+ 25% · ₹5cr+ New 25% (capped) / Old 37%.</p>
+      </section>
+
+      <section class="block" aria-label="Tax tips">
+        <h2>Samajhne wali baatein · ज़रूरी जानकारी</h2>
+        <p>Ye 6 baatein samajh lo to tax ka 90% clear ho jayega.</p>
+        <div class="tips-grid">
+          <div class="tip-box">
+            <h3>₹12.75 lakh tak zero tax <span class="tag">New Regime</span></h3>
+            <p><strong>Salaried person:</strong> ₹12,75,000 salary − ₹75,000 standard deduction = ₹12,00,000 taxable income. Is par slab tax ₹60,000 banta hai, par Section 87A rebate (₹60,000) use poora khatam kar deta hai. <strong>Net tax ₹0.</strong></p>
+          </div>
+          <div class="tip-box">
+            <h3>Marginal relief <span class="tag">New Regime</span></h3>
+            <p><strong>₹12 lakh se thoda upar gaye to tax cliff nahi banta.</strong> Jaise taxable income ₹12,01,000 ho to tax ₹1,000 se zyada nahi ho sakta (jitni income ₹12 lakh se upar hai, utna hi tax). Ye calculator ye relief khud lagata hai.</p>
+          </div>
+          <div class="tip-box">
+            <h3>Kaunsa regime behtar? <span class="tag">Compare</span></h3>
+            <p><strong>Deductions kam hain (₹3–4 lakh se kam) to New Regime aam taur par behtar hai.</strong> HRA + 80C + home loan milakar ₹4–5 lakh se zyada deductions hon to Old Regime jeet sakta hai — upar comparison table me dono dekh lo.</p>
+          </div>
+          <div class="tip-box">
+            <h3>Section 80C — ₹1.5 lakh <span class="tag">Old Regime</span></h3>
+            <p><strong>PPF, ELSS, LIC premium, EPF, tuition fees, home loan principal</strong> — sab milakar max ₹1,50,000 ki chhoot. NPS ka ₹50,000 alag se (80CCD 1B) milta hai.</p>
+          </div>
+          <div class="tip-box">
+            <h3>Standard deduction <span class="tag">Dono</span></h3>
+            <p><strong>Salaried/pension wale ko bina kuch kiye milta hai:</strong> New Regime ₹75,000, Old Regime ₹50,000. Business/freelance income par ye nahi milta — isliye upar income type sahi chuno.</p>
+          </div>
+          <div class="tip-box">
+            <h3>Ye calculator kya nahi karta <span class="tag">Disclaimer</span></h3>
+            <p><strong>Ye sirf salary/other income ka estimate hai</strong> — capital gains, business income, rental income ke alag rules hote hain. Final filing se pehle incometax.gov.in ka official calculator ya CA se check karo.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <p>Calculation isi page par, aapke browser me hoti hai — koi data server ko nahi bheja jata. Rates FY 2025-26 (AY 2026-27) ke liye Budget 2025 ke mutabik hain; tax kanoon badal sakta hai, isliye ITR bharne se pehle official sources se verify karo.</p>
+        <p>By Mahesh Kumar · Good Morning Kids Tools — free daily tools, roz ek naya.</p>
+      </footer>
+    </div>
+
+    <script>
+      // __TAX_LOGIC_START__
+      // Pure tax logic — FY 2025-26 (AY 2026-27), Budget 2025 rates.
+      // New regime: 0-4L 0%, 4-8L 5%, 8-12L 10%, 12-16L 15%, 16-20L 20%, 20-24L 25%, 24L+ 30%.
+      // Old regime: exemption 2.5L (<60) / 3L (60-79) / 5L (80+); then 5% to 5L, 20% to 10L, 30% above.
+      // Std deduction: New 75,000 / Old 50,000 (salaried & pension only).
+      // 87A rebate: New max 60,000 (taxable <= 12L, + marginal relief just above); Old max 12,500 (taxable <= 5L).
+      // Surcharge on tax: >50L 10%, >1Cr 15%, >2Cr 25%, >5Cr New 25% (capped) / Old 37%. Cess 4% on (tax + surcharge).
+
+      var NEW_SLABS = [
+        { upTo: 400000, rate: 0 },
+        { upTo: 800000, rate: 0.05 },
+        { upTo: 1200000, rate: 0.10 },
+        { upTo: 1600000, rate: 0.15 },
+        { upTo: 2000000, rate: 0.20 },
+        { upTo: 2400000, rate: 0.25 },
+        { upTo: Infinity, rate: 0.30 }
+      ];
+
+      function oldSlabs(age) {
+        var exemption = age === "senior" ? 300000 : age === "super" ? 500000 : 250000;
+        return [
+          { upTo: exemption, rate: 0 },
+          { upTo: 500000, rate: 0.05 },
+          { upTo: 1000000, rate: 0.20 },
+          { upTo: Infinity, rate: 0.30 }
+        ];
+      }
+
+      function surchargeRate(taxable, regime) {
+        if (taxable <= 5000000) return 0;
+        if (taxable <= 10000000) return 0.10;
+        if (taxable <= 20000000) return 0.15;
+        if (taxable <= 50000000) return 0.25;
+        return regime === "new" ? 0.25 : 0.37;
+      }
+
+      function slabBreakdown(taxable, slabs) {
+        var rows = [], prev = 0, tax = 0;
+        for (var i = 0; i < slabs.length; i++) {
+          var s = slabs[i];
+          var amount = Math.max(0, Math.min(taxable, s.upTo) - prev);
+          var t = Math.round(amount * s.rate);
+          rows.push({ from: prev, upTo: s.upTo, rate: s.rate, amount: amount, tax: t });
+          tax += t;
+          prev = s.upTo;
+          if (taxable <= s.upTo) break;
+        }
+        return { rows: rows, tax: tax };
+      }
+
+      // deductions: { c80, d80, hra, homeLoan, nps } — only used in old regime; caps applied.
+      function computeTax(opts) {
+        var gross = Math.max(0, Math.round(opts.gross || 0));
+        var regime = opts.regime === "old" ? "old" : "new";
+        var salaried = opts.salaried !== false;
+        var age = opts.age || "below60";
+        var ded = opts.deductions || {};
+        var d80cap = age === "below60" ? 25000 : 50000;
+
+        var stdDed = salaried ? (regime === "new" ? 75000 : 50000) : 0;
+        var capped = {
+          c80: Math.min(Math.max(0, ded.c80 || 0), 150000),
+          d80: Math.min(Math.max(0, ded.d80 || 0), d80cap),
+          hra: Math.max(0, ded.hra || 0),
+          homeLoan: Math.min(Math.max(0, ded.homeLoan || 0), 200000),
+          nps: Math.min(Math.max(0, ded.nps || 0), 50000)
+        };
+        var totalDed = regime === "old"
+          ? capped.c80 + capped.d80 + capped.hra + capped.homeLoan + capped.nps
+          : 0;
+
+        var taxable = Math.max(0, gross - stdDed - totalDed);
+        var slabs = regime === "new" ? NEW_SLABS : oldSlabs(age);
+        var bd = slabBreakdown(taxable, slabs);
+        var slabTax = bd.tax;
+
+        // Section 87A rebate.
+        var rebateCap = regime === "new" ? 60000 : 12500;
+        var rebateLimit = regime === "new" ? 1200000 : 500000;
+        var rebate = taxable <= rebateLimit ? Math.min(slabTax, rebateCap) : 0;
+
+        var taxAfterRebate = slabTax - rebate;
+
+        // Marginal relief (new regime only): tax cannot exceed income above Rs 12 lakh.
+        var marginalRelief = 0;
+        if (regime === "new" && taxable > 1200000) {
+          var cap = taxable - 1200000;
+          if (taxAfterRebate > cap) {
+            marginalRelief = taxAfterRebate - cap;
+            taxAfterRebate = cap;
+          }
+        }
+
+        var sRate = surchargeRate(taxable, regime);
+        var surcharge = Math.round(taxAfterRebate * sRate);
+        var cess = Math.round((taxAfterRebate + surcharge) * 0.04);
+        var total = taxAfterRebate + surcharge + cess;
+
+        return {
+          gross: gross, regime: regime, salaried: salaried, age: age,
+          stdDed: stdDed, cappedDeductions: capped, totalDeductions: totalDed,
+          taxable: taxable, slabRows: bd.rows, slabTax: slabTax,
+          rebate: rebate, marginalRelief: marginalRelief,
+          taxAfterRebate: taxAfterRebate, surchargeRate: sRate,
+          surcharge: surcharge, cess: cess, total: total,
+          inHandYear: gross - total,
+          inHandMonth: Math.round((gross - total) / 12),
+          effectiveRate: gross > 0 ? (total / gross) * 100 : 0
+        };
+      }
+
+      function compareTax(opts) {
+        var newR = computeTax(Object.assign({}, opts, { regime: "new" }));
+        var oldR = computeTax(Object.assign({}, opts, { regime: "old" }));
+        var better = newR.total < oldR.total ? "new" : oldR.total < newR.total ? "old" : "equal";
+        return { newR: newR, oldR: oldR, better: better, savings: Math.abs(newR.total - oldR.total) };
+      }
+      // __TAX_LOGIC_END__
+
+      // ---------- Formatting ----------
+      function inr(n) {
+        return "₹" + Math.round(n).toLocaleString("en-IN");
+      }
+      function inrShort(n) {
+        if (n >= 10000000) return "₹" + (n / 10000000).toFixed(2).replace(/\.00$/, "") + " Cr";
+        if (n >= 100000) return "₹" + (n / 100000).toFixed(2).replace(/\.00$/, "") + " L";
+        return inr(n);
+      }
+      function slabLabel(row) {
+        var from = row.from === 0 ? "Up to" : inrShort(row.from) + " –";
+        var to = row.upTo === Infinity ? "above" : inrShort(row.upTo);
+        return from + " " + to;
+      }
+
+      // ---------- UI ----------
+      var grossInput = document.getElementById("grossInput");
+      var calcBtn = document.getElementById("calcBtn");
+      var verdictBox = document.getElementById("verdictBox");
+      var resultTax = document.getElementById("resultTax");
+      var resultLabel = document.getElementById("resultLabel");
+      var statTaxable = document.getElementById("statTaxable");
+      var statRate = document.getElementById("statRate");
+      var statYear = document.getElementById("statYear");
+      var statMonth = document.getElementById("statMonth");
+      var reliefNote = document.getElementById("reliefNote");
+      var slabBody = document.getElementById("slabBody");
+      var slabNote = document.getElementById("slabNote");
+      var compareBody = document.getElementById("compareBody");
+      var btnNew = document.getElementById("btnNew");
+      var btnOld = document.getElementById("btnOld");
+      var viewRegime = "new";
+      var lastCompare = null;
+
+      function numVal(id) {
+        var v = parseFloat(document.getElementById(id).value);
+        return isNaN(v) || v < 0 ? 0 : v;
+      }
+      function readOpts() {
+        return {
+          gross: numVal("grossInput"),
+          salaried: document.querySelector('input[name="incomeType"]:checked').value === "salaried",
+          age: document.querySelector('input[name="age"]:checked').value,
+          deductions: {
+            c80: numVal("ded80c"), d80: numVal("ded80d"), hra: numVal("dedHra"),
+            homeLoan: numVal("dedHome"), nps: numVal("dedNps")
+          }
+        };
+      }
+
+      function refreshDedCaps() {
+        var age = document.querySelector('input[name="age"]:checked').value;
+        var d80cap = age === "below60" ? 25000 : 50000;
+        document.getElementById("cap80dText").childNodes[0].nodeValue = "Max " + inr(d80cap) + " ";
+        var opts = readOpts();
+        var r = computeTax(Object.assign({}, opts, { regime: "old" }));
+        document.getElementById("dedTotal").value = inr(r.totalDeductions);
+        document.getElementById("cap80c").textContent = numVal("ded80c") > 150000 ? "(₹1,50,000 par capped)" : "";
+        document.getElementById("cap80d").textContent = numVal("ded80d") > d80cap ? "(" + inr(d80cap) + " par capped)" : "";
+        document.getElementById("capHome").textContent = numVal("dedHome") > 200000 ? "(₹2,00,000 par capped)" : "";
+        document.getElementById("capNps").textContent = numVal("dedNps") > 50000 ? "(₹50,000 par capped)" : "";
+      }
+
+      function renderResult() {
+        var opts = readOpts();
+        var cmp = compareTax(opts);
+        lastCompare = cmp;
+        var r = viewRegime === "new" ? cmp.newR : cmp.oldR;
+
+        // Verdict
+        if (cmp.better === "equal") {
+          verdictBox.innerHTML = '<span class="big">Dono regime barabar hain — ₹0 ka farq.</span><p>Is income par New aur Old regime me tax ek jaisa banta hai.</p>';
+        } else {
+          var betterName = cmp.better === "new" ? "New Regime (नया)" : "Old Regime (पुराना)";
+          verdictBox.innerHTML = '<span class="big">✔ ' + betterName + ' behtar hai — ₹' + Math.round(cmp.savings).toLocaleString("en-IN") + ' bachat!</span><p>' +
+            (cmp.better === "new"
+              ? "Aapki deductions kam hain, isliye New Regime ke low slabs + ₹60,000 rebate ka fayda zyada hai."
+              : "Aapki deductions (80C, HRA, home loan…) itni badi hain ki Old Regime ke bawjood bhi kam tax banta hai.") + '</p>';
+        }
+
+        // Main result
+        resultLabel.textContent = "Total tax payable (" + (viewRegime === "new" ? "New" : "Old") + " Regime) · कुल टैक्स";
+        resultTax.innerHTML = inr(r.total) + " <small>/ year</small>";
+        statTaxable.textContent = inr(r.taxable);
+        statRate.textContent = r.effectiveRate.toFixed(2) + "%";
+        statYear.textContent = inr(r.inHandYear);
+        statMonth.textContent = inr(r.inHandMonth);
+        var notes = [];
+        if (r.rebate > 0) notes.push("<strong>Section 87A rebate ₹" + r.rebate.toLocaleString("en-IN") + "</strong> lagi — isliye tax itna kam hai.");
+        if (r.marginalRelief > 0) notes.push("<strong>Marginal relief ₹" + r.marginalRelief.toLocaleString("en-IN") + ":</strong> income ₹12 lakh se thodi upar hai, isliye tax income se zyada nahi badha.");
+        if (r.surcharge > 0) notes.push("Surcharge " + (r.surchargeRate * 100) + "% = " + inr(r.surcharge) + " (income ₹50 lakh se upar hai).");
+        notes.push("4% Health & Education Cess = " + inr(r.cess) + " (tax + surcharge par).");
+        reliefNote.innerHTML = notes.join(" ");
+
+        // Slab breakdown
+        slabBody.innerHTML = "";
+        r.slabRows.forEach(function (row) {
+          if (row.amount <= 0 && row.tax <= 0) return;
+          var tr = document.createElement("tr");
+          tr.innerHTML = "<td>" + slabLabel(row) + "</td><td>" + (row.rate * 100) + "%</td><td>" + inr(row.amount) + "</td><td>" + inr(row.tax) + "</td>";
+          slabBody.appendChild(tr);
+        });
+        var trT = document.createElement("tr");
+        trT.className = "total-row";
+        trT.innerHTML = "<td>Slab tax total</td><td></td><td></td><td>" + inr(r.slabTax) + "</td>";
+        slabBody.appendChild(trT);
+        slabNote.textContent = viewRegime === "new"
+          ? "New Regime slabs FY 2025-26: ₹4L tak nil, phir 5% / 10% / 15% / 20% / 25% / 30%."
+          : "Old Regime slabs: exemption " + inr(r.slabRows[0].upTo) + " tak nil, phir 5% / 20% / 30% (age group ke hisab se).";
+
+        // Comparison table
+        var rows = [
+          ["Gross income", inr(cmp.newR.gross), inr(cmp.oldR.gross)],
+          ["Standard deduction", "− " + inr(cmp.newR.stdDed), "− " + inr(cmp.oldR.stdDed)],
+          ["Deductions (80C, HRA…)", "—", "− " + inr(cmp.oldR.totalDeductions)],
+          ["Taxable income", inr(cmp.newR.taxable), inr(cmp.oldR.taxable)],
+          ["Slab tax", inr(cmp.newR.slabTax), inr(cmp.oldR.slabTax)],
+          ["87A rebate", "− " + inr(cmp.newR.rebate), "− " + inr(cmp.oldR.rebate)],
+          ["Marginal relief", "− " + inr(cmp.newR.marginalRelief), "− " + inr(cmp.oldR.marginalRelief)],
+          ["Surcharge", inr(cmp.newR.surcharge), inr(cmp.oldR.surcharge)],
+          ["Cess (4%)", inr(cmp.newR.cess), inr(cmp.oldR.cess)],
+          ["Total tax", inr(cmp.newR.total), inr(cmp.oldR.total)],
+          ["In-hand / year", inr(cmp.newR.inHandYear), inr(cmp.oldR.inHandYear)],
+          ["In-hand / month", inr(cmp.newR.inHandMonth), inr(cmp.oldR.inHandMonth)],
+          ["Effective rate", cmp.newR.effectiveRate.toFixed(2) + "%", cmp.oldR.effectiveRate.toFixed(2) + "%"]
+        ];
+        compareBody.innerHTML = "";
+        rows.forEach(function (row) {
+          var tr = document.createElement("tr");
+          var isTotal = row[0] === "Total tax";
+          if (isTotal) tr.className = "total-row";
+          if (isTotal && cmp.better !== "equal") tr.classList.add("win");
+          tr.innerHTML = "<td>" + row[0] + "</td><td>" + row[1] + "</td><td>" + row[2] + "</td>";
+          compareBody.appendChild(tr);
+        });
+      }
+
+      function setViewRegime(reg) {
+        viewRegime = reg;
+        btnNew.classList.toggle("active", reg === "new");
+        btnOld.classList.toggle("active", reg === "old");
+        renderResult();
+      }
+
+      // ---------- Preset chips ----------
+      var PRESETS = [
+        { label: "₹5 Lakh", gross: 500000 },
+        { label: "₹10 Lakh", gross: 1000000 },
+        { label: "₹12 Lakh · zero tax", gross: 1200000, example: true },
+        { label: "₹12.75 Lakh · zero tax", gross: 1275000, example: true },
+        { label: "₹15 Lakh", gross: 1500000, example: true },
+        { label: "₹20 Lakh", gross: 2000000 },
+        { label: "₹50 Lakh", gross: 5000000 }
+      ];
+      var chipRow = document.getElementById("chipRow");
+      PRESETS.forEach(function (p) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (p.example ? " example" : "");
+        b.textContent = p.label;
+        b.addEventListener("click", function () {
+          grossInput.value = p.gross;
+          renderResult();
+          refreshDedCaps();
+          document.getElementById("calcBtn").scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+        chipRow.appendChild(b);
+      });
+
+      // ---------- Events ----------
+      calcBtn.addEventListener("click", function () { refreshDedCaps(); renderResult(); });
+      grossInput.addEventListener("input", function () { refreshDedCaps(); renderResult(); });
+      ["ded80c", "ded80d", "dedHra", "dedHome", "dedNps"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", function () { refreshDedCaps(); renderResult(); });
+      });
+      document.querySelectorAll('input[name="incomeType"], input[name="age"]').forEach(function (el) {
+        el.addEventListener("change", function () { refreshDedCaps(); renderResult(); });
+      });
+      btnNew.addEventListener("click", function () { setViewRegime("new"); });
+      btnOld.addEventListener("click", function () { setViewRegime("old"); });
+
+      // ---------- Init ----------
+      refreshDedCaps();
+      renderResult();
+    </script>
+  </body>
+</html>
